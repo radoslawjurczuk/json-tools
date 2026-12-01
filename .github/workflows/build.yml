@@ -1,0 +1,38 @@
+name: Build
+
+on:
+  push:
+    branches: [ "**" ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v4
+
+      - name: Instalacja Javy 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+
+      - name: Budowanie, testy, jar i Javadoc
+        run: mvn -B package
+
+      - name: Udostępnienie pliku jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: json-tools-jar
+          path: target/json-tools-*.jar
+
+      - name: Udostępnienie dokumentacji Javadoc
+        uses: actions/upload-artifact@v4
+        with:
+          name: javadoc
+          path: target/apidocs
