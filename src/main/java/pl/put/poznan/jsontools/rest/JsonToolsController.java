@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import pl.put.poznan.jsontools.logic.JsonTransformerBuilder;
 
 import java.util.List;
+import java.util.Locale;
 
 @RestController
 @RequestMapping(value = "/api", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -39,5 +40,49 @@ public class JsonToolsController {
     public String exclude(@RequestBody String json, @RequestParam List<String> properties) {
         logger.info("POST /api/exclude, własności: {}", properties);
         return new JsonTransformerBuilder().exclude(properties).build().transform(json);
+    }
+
+    @PostMapping("/transform")
+    public String transform(@RequestBody TransformRequest request) {
+        List<TransformRequest.Operation> operations = request.getOperations();
+        logger.info("POST /api/transform, liczba operacji: {}",
+                operations == null ? 0 : operations.size());
+
+        JsonTransformerBuilder builder = new JsonTransformerBuilder();
+        if (operations != null) {
+            for (TransformRequest.Operation op : operations) {
+                apply(builder, op);
+            }
+        }
+        return builder.build().transform(request.getJson());
+    }
+
+    private void apply(JsonTransformerBuilder builder, TransformRequest.Operation op) {
+        String type = op.getType() == null ? "" : op.getType().toLowerCase(Locale.ROOT);
+        List<String> props = op.getProperties();
+        switch (type) {
+            case "minify":
+                builder.minify();
+                break;
+            case "pretty":
+                builder.prettyPrint();
+                break;
+            case "include":
+                builder.include(requireProperties(type, props));
+                break;
+            case "exclude":
+                builder.exclude(requireProperties(type, props));
+                break;
+            default:
+                throw new IllegalArgumentException("Nieznana operacja: '" + op.getType()
+                        + "' (dozwolone: minify, pretty, include, exclude)");
+        }
+    }
+
+    private List<String> requireProperties(String type, List<String> props) {
+        if (props == null || props.isEmpty()) {
+            throw new IllegalArgumentException("Operacja '" + type + "' wymaga listy własności");
+        }
+        return props;
     }
 }
