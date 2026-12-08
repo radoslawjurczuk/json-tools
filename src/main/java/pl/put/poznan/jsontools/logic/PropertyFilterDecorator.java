@@ -13,7 +13,8 @@ import java.util.Set;
  * Dekorator filtrujący własności obiektów JSON
  * <p>
  * Rekurencyjnie przechodzi po całym drzewie JSON (obiekty i tablice) i usuwa te
- * własności, dla których {@link #keep(String)} zwraca {@code false}. Konkretne
+ * własności, dla których {@link #keep(String)} zwraca {@code false}.
+ * Konkretne dekoratory decydują, które własności zostają.
  * Wynik jest zapisywany w postaci zminifikowanej.
  */
 public abstract class PropertyFilterDecorator extends JsonTransformerDecorator {
