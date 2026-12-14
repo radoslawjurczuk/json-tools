@@ -1,6 +1,13 @@
 ## JSON tools
 Aplikacja dla programistów, którzy potrzebują przeformatować lub filtrować struktury danych zapisane w formacie JSON a także porównać ze soba struktury. JSON tools pozwala zarówno na zminifikowanie niezminifikowanej reprezentacji JSON, a także na operację odwrotną (z dodaniem wszelkich odstępów i nowych linii). Aplikacja będzie dostępna poprzez GUI, a także jako zdalne API, dzieki czemu można ją zintegrować z istniejącymi narzędziami.
 
+## Uruchomienie
+Wymagana jest Java 11.
+
+```
+java -jar json-tools-1.0.0.jar
+```
+
 ## Zastosowanie
 
 Aplikacja udostępnia REST API pod adresem `http://localhost:8080/api`. Wszystkie operacje wywołuje się metodą `POST`, a dane przesyła w treści żądania w formacie JSON.
