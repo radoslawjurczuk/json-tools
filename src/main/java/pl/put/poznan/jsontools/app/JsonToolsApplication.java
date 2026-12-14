@@ -2,6 +2,8 @@ package pl.put.poznan.jsontools.app;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Punkt startowy aplikacji JSON tools.
@@ -11,6 +13,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  */
 @SpringBootApplication(scanBasePackages = {"pl.put.poznan.jsontools"})
 public class JsonToolsApplication {
+    /** Logger tej klasy. */
+    private static final Logger logger = LoggerFactory.getLogger(JsonToolsApplication.class);
 
     /**
      * Uruchamia aplikację.
@@ -19,5 +23,6 @@ public class JsonToolsApplication {
      */
     public static void main(String[] args) {
         SpringApplication.run(JsonToolsApplication.class, args);
+        logger.info("Aplikacja JSON tools uruchomiona");
     }
 }
