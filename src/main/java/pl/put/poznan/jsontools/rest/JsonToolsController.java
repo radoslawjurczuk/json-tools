@@ -13,10 +13,14 @@ import pl.put.poznan.jsontools.logic.JsonTransformerBuilder;
 import java.util.List;
 import java.util.Locale;
 
+import pl.put.poznan.jsontools.logic.LineDifference;
+import pl.put.poznan.jsontools.logic.TextComparator;
+
 @RestController
 @RequestMapping(value = "/api", produces = MediaType.APPLICATION_JSON_VALUE)
 public class JsonToolsController {
     private static final Logger logger = LoggerFactory.getLogger(JsonToolsController.class);
+    private final TextComparator comparator = new TextComparator();
 
     @PostMapping("/minify")
     public String minify(@RequestBody String json) {
@@ -55,6 +59,11 @@ public class JsonToolsController {
             }
         }
         return builder.build().transform(request.getJson());
+    }
+    @PostMapping("/compare")
+    public List<LineDifference> compare(@RequestBody CompareRequest request) {
+        logger.info("POST /api/compare");
+        return comparator.compare(request.getFirst(), request.getSecond());
     }
 
     private void apply(JsonTransformerBuilder builder, TransformRequest.Operation op) {
