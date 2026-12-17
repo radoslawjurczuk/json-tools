@@ -1,5 +1,5 @@
 ## JSON tools
-Aplikacja dla programistów, którzy potrzebują przeformatować lub filtrować struktury danych zapisane w formacie JSON a także porównać ze soba struktury. JSON tools pozwala zarówno na zminifikowanie niezminifikowanej reprezentacji JSON, a także na operację odwrotną (z dodaniem wszelkich odstępów i nowych linii). Aplikacja będzie dostępna poprzez GUI, a także jako zdalne API, dzieki czemu można ją zintegrować z istniejącymi narzędziami.
+Aplikacja dla programistów, którzy potrzebują przeformatować lub filtrować struktury danych zapisane w formacie JSON, a także porównać ze sobą struktury. JSON tools pozwala zarówno na zminifikowanie niezminifikowanej reprezentacji JSON, jak i na operację odwrotną (z dodaniem wszelkich odstępów i nowych linii). Aplikacja jest dostępna jako zdalne REST API, dzięki czemu można ją zintegrować z istniejącymi narzędziami.
 
 ## Uruchomienie
 Wymagana jest Java 11.
@@ -18,10 +18,11 @@ Aplikacja udostępnia REST API pod adresem `http://localhost:8080/api`. Wszystki
 | `/minify` | zapisuje JSON w jednej linii, bez zbędnych odstępów |
 | `/include?properties=a,b` | pozostawia tylko wskazane własności |
 | `/exclude?properties=a,b` | usuwa wskazane własności |
+| `/sort` | sortuje klucze alfabetycznie na każdym poziomie zagnieżdżenia |
 | `/transform` | wykonuje kilka operacji w podanej kolejności |
 | `/compare` | porównuje dwa teksty linia po linii i zwraca różnice |
 
-Filtrowanie obejmuje również obiekty zagnieżdżone.
+Filtrowanie i sortowanie obejmują również obiekty zagnieżdżone.
 
 ### Funkcja pomocnicza
 
@@ -86,9 +87,19 @@ jt 'include?properties=login,wiek' '{"login":"jan","haslo":"123","wiek":20}'
 {"login":"jan","wiek":20}
 ```
 
+**Sortowanie kluczy**
+
+```
+jt 'sort' '{"wiek":20,"login":"jan","adres":{"miasto":"Poznań","kod":"60-965"}}'
+```
+
+```
+{"adres":{"kod":"60-965","miasto":"Poznań"},"login":"jan","wiek":20}
+```
+
 **Łączenie operacji**
 
-Pole `json` zawiera dokument zapisany jako tekst, dlatego znaki cudzysłowu należy w nim poprzedzić znakiem `\`. Dostępne typy operacji to `minify`, `pretty`, `include` i `exclude`.
+Pole `json` zawiera dokument zapisany jako tekst, dlatego znaki cudzysłowu należy w nim poprzedzić znakiem `\`. Dostępne typy operacji to `minify`, `pretty`, `include`, `exclude` i `sort`.
 
 ```
 jt 'transform' '{"json":"{\"login\":\"jan\",\"haslo\":\"123\"}","operations":[{"type":"exclude","properties":["haslo"]},{"type":"pretty"}]}'
@@ -102,7 +113,7 @@ jt 'transform' '{"json":"{\"login\":\"jan\",\"haslo\":\"123\"}","operations":[{"
 
 **Porównanie tekstów**
 
-Znak nowej linii zapisuje się jako `\n`. Brak różnic oznacza pusta lista `[]`.
+Znak nowej linii zapisuje się jako `\n`. Brak różnic oznacza pustą listę `[]`.
 
 ```
 jt 'compare' '{"first":"a\nb\nc","second":"a\nX\nc"}'
