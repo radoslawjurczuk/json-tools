@@ -29,6 +29,7 @@ import java.util.Locale;
  *   <li>{@code /api/pretty} - ciało: JSON, wynik: JSON z wcięciami</li>
  *   <li>{@code /api/include?properties=a,b} - zostawia tylko podane własności</li>
  *   <li>{@code /api/exclude?properties=a,b} - usuwa podane własności</li>
+ *   <li>{@code /api/sort} - sortuje klucze alfabetycznie na każdym poziomie zagnieżdżenia</li>
  *   <li>{@code /api/transform} - dowolna kombinacja operacji (patrz {@link TransformRequest})</li>
  *   <li>{@code /api/compare} - porównanie dwóch tekstów linia po linii (patrz {@link CompareRequest})</li>
  * </ul>
@@ -94,6 +95,18 @@ public class JsonToolsController {
     }
 
     /**
+     * Sortuje klucze JSON-a alfabetycznie na każdym poziomie zagnieżdżenia.
+     *
+     * @param json tekst JSON w ciele żądania
+     * @return zminifikowany JSON z posortowanymi kluczami
+     */
+    @PostMapping("/sort")
+    public String sort(@RequestBody String json) {
+        logger.info("POST /api/sort");
+        return new JsonTransformerBuilder().sortKeys().build().transform(json);
+    }
+
+    /**
      * Wykonuje dowolną kombinację operacji w podanej kolejności.
      *
      * @param request JSON do przetworzenia i lista operacji
@@ -146,9 +159,12 @@ public class JsonToolsController {
             case "exclude":
                 builder.exclude(requireProperties(type, props));
                 break;
+            case "sort":
+                builder.sortKeys();
+                break;
             default:
                 throw new IllegalArgumentException("Nieznana operacja: '" + op.getType()
-                        + "' (dozwolone: minify, pretty, include, exclude)");
+                        + "' (dozwolone: minify, pretty, include, exclude, sort)");
         }
     }
 

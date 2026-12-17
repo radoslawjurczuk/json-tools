@@ -72,6 +72,16 @@ public class JsonTransformerBuilder {
     }
 
     /**
+     * Dodaje sortowanie kluczy alfabetycznie ({@link SortKeysDecorator}).
+     *
+     * @return ten budowniczy
+     */
+    public JsonTransformerBuilder sortKeys() {
+        steps.add(SortKeysDecorator::new);
+        return this;
+    }
+
+    /**
      * Dodaje pozostawienie tylko podanych własności ({@link IncludePropertiesDecorator}).
      *
      * @param properties nazwy własności do zachowania
