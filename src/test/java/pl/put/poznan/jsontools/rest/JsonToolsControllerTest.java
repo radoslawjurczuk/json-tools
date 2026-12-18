@@ -57,6 +57,22 @@ class JsonToolsControllerTest {
     }
 
     @Test
+    void sortOrdersKeysAlphabetically() throws Exception {
+        mvc.perform(post("/api/sort").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"c\":3,\"a\":{\"z\":1,\"y\":2},\"b\":2}"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("{\"a\":{\"y\":2,\"z\":1},\"b\":2,\"c\":3}"));
+    }
+
+    @Test
+    void transformSupportsSortOperation() throws Exception {
+        mvc.perform(post("/api/transform").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"json\":\"{\\\"b\\\":1,\\\"a\\\":2}\",\"operations\":[{\"type\":\"sort\"}]}"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("{\"a\":2,\"b\":1}"));
+    }
+
+    @Test
     void transformRunsOperationsInOrder() throws Exception {
         String body = "{\"json\":\"{\\\"a\\\":1,\\\"b\\\":2}\","
                 + "\"operations\":[{\"type\":\"exclude\",\"properties\":[\"b\"]},{\"type\":\"pretty\"}]}";
